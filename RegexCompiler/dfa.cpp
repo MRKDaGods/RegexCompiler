@@ -207,7 +207,7 @@ void dfa_minimize(DFA* dfa, DFA* out) {
                 // Group states by destination partition
                 for (int stateId : partition) {
                     auto* state = dfa->states[stateId];
-                    int destPartition = -1; // -1 means no transition
+                    int destPartition = -1; // no transition
 
                     auto transIt = state->transitions.find(symbol);
                     if (transIt != state->transitions.end()) {

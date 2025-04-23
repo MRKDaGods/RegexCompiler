@@ -107,7 +107,12 @@ public:
 
     void visit(const CharClassExpr* expr) override {
         printIndent();
-        out_ << "CharClassExpr:" << std::endl;
+        out_ << "CharClassExpr";
+		if (expr->negate) {
+			out_ << " (negated)";
+		}
+		out_ << ":" << std::endl;
+
         indentLevel_++;
         for (const auto& charExpr : expr->chars) {
             charExpr->accept(this);

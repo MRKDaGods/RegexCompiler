@@ -10,6 +10,27 @@
 #include <sstream>
 #include <iomanip>
 
+std::string formatSymbol(char symbol) {
+	if (symbol == EPSILON) {
+		return "[E]"; // Epsilon symbol
+	}
+	else if (symbol == '"') {
+		return "\\\""; // Escape double quote
+	}
+	else if (symbol == '\\') {
+		return "\\\\"; // Escape backslash
+	}
+	else if (symbol < 32 || symbol > 126) {
+		// Format control characters and non-ASCII
+		std::stringstream ss;
+		ss << "\\\\x" << std::hex << std::setw(2) << std::setfill('0') << (int)(unsigned char)symbol;
+		return ss.str();
+	}
+	else {
+		return std::string(1, symbol);
+	}
+}
+
 class NFAPrinter {
 protected:
 	std::unordered_map<NFAState*, int> stateIds;
@@ -68,27 +89,6 @@ private:
 		ss << ", label=\"" << getStateId(state) << "\"";
 		ss << "]";
 		return ss.str();
-	}
-
-	std::string formatSymbol(char symbol) {
-		if (symbol == EPSILON) {
-			return "[E]"; // Epsilon symbol
-		}
-		else if (symbol == '"') {
-			return "\\\""; // Escape double quote
-		}
-		else if (symbol == '\\') {
-			return "\\\\"; // Escape backslash
-		}
-		else if (symbol < 32 || symbol > 126) {
-			// Format control characters and non-ASCII
-			std::stringstream ss;
-			ss << "\\\\x" << std::hex << std::setw(2) << std::setfill('0') << (int)(unsigned char)symbol;
-			return ss.str();
-		}
-		else {
-			return std::string(1, symbol);
-		}
 	}
 
 public:
@@ -294,8 +294,7 @@ public:
 			}
 
 			for (const auto& [symbol, states] : transitionMap) {
-				ss << "    \"" << (symbol == EPSILON ? "[E]" : std::string(1, symbol))
-					<< "\": ";
+				ss << "    \"" << formatSymbol(symbol) << "\": ";
 
 				if (states.size() > 1) {
 					ss << "[";
@@ -334,25 +333,6 @@ public:
 };
 
 class DFADotPrinter : DFAPrinter {
-private:
-	std::string formatSymbol(char symbol) {
-		if (symbol == '"') {
-			return "\\\""; // Escape double quote
-		}
-		else if (symbol == '\\') {
-			return "\\\\"; // Escape backslash
-		}
-		else if (symbol < 32 || symbol > 126) {
-			// Format control characters and non-ASCII
-			std::stringstream ss;
-			ss << "\\\\x" << std::hex << std::setw(2) << std::setfill('0') << (int)(unsigned char)symbol;
-			return ss.str();
-		}
-		else {
-			return std::string(1, symbol);
-		}
-	}
-
 public:
 	DFADotPrinter() {}
 
@@ -499,7 +479,7 @@ public:
 
 			// Write transitions
 			for (const auto& [symbol, target] : state->transitions) {
-				ss << "    \"" << (symbol == EPSILON ? "[E]" : std::string(1, symbol)) << "\": ";
+				ss << "    \"" << formatSymbol(symbol) << "\": ";
 				ss << "\"S" << target->id << "\"";
 				ss << ",\n";
 			}

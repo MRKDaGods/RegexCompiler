@@ -4,6 +4,7 @@
 #include "nfa.h"
 #include "dfa.h"
 #include "automata_printer.h"
+#include "optimizer.h"
 
 #include <iostream>
 #include <string>
@@ -34,18 +35,58 @@ int main() {
 	ASTPrinter astPrinter;
 	astPrinter.print(parseCtx.ast);
 
+	// Should we optimize the AST?
+	std::cout << "Optimize AST? (y/[n]): ";
+	std::string optimize;
+	std::getline(std::cin, optimize);
+	if (optimize == "y") {
+		auto* optimizedAst = optimize_regex(parseCtx.ast);
+		if (!optimizedAst) {
+			std::cerr << "Failed to optimize AST" << std::endl;
+			return 1;
+		}
+
+		delete parseCtx.ast;
+		parseCtx.ast = optimizedAst;
+
+		// Print optimized AST
+		std::cout << "Optimized ";
+		astPrinter.print(parseCtx.ast);
+	}
+
 	// Convert AST to NFA
 	NFA nfa;
 	nfa_init(&nfa);
 
-	//std::ifstream jsonSrc("nfa.json");
-	//auto json = std::string((std::istreambuf_iterator<char>(jsonSrc)), std::istreambuf_iterator<char>());
-	//nfa_from_json(&nfa, json);
-	nfa_from_ast(&nfa, parseCtx.ast);
+	// Should we load the NFA from JSON?
+	std::cout << "Load NFA from JSON? (y/[n]): ";
+	std::string loadJson;
+	std::getline(std::cin, loadJson);
+	if (loadJson == "y") {
+		std::ifstream jsonSrc("nfa.json");
+		if (!jsonSrc) {
+			std::cerr << "Failed to open nfa.json" << std::endl;
+			return 1;
+		}
+
+		auto json = std::string((std::istreambuf_iterator<char>(jsonSrc)), std::istreambuf_iterator<char>());
+		nfa_from_json(&nfa, json);
+		jsonSrc.close();
+	}
+	else {
+		std::cout << "Loading NFA from AST..." << std::endl;
+		nfa_from_ast(&nfa, parseCtx.ast);
+	}
+
+	// Should we print to console?
+	std::cout << "Print NFA/DFA/MinDFA to console? (y/[n]): ";
+	std::string printNfa;
+	std::getline(std::cin, printNfa);
+	bool printToConsole = printNfa == "y";
 
 	// Print NFA
 	AutomataPrinter printer;
-	//printer.printNFAToConsole(&nfa);
+	if (printToConsole) printer.printNFAToConsole(&nfa);
 	printer.saveNFAToFile(&nfa, "nfa");
 	system("dot -Tpng nfa.dot -o nfa.png");
 
@@ -55,7 +96,7 @@ int main() {
 	dfa_from_nfa(&dfa, &nfa);
 
 	// Print DFA
-	//printer.printDFAToConsole(&dfa);
+	if (printToConsole) printer.printDFAToConsole(&dfa);
 	printer.saveDFAToFile(&dfa, "dfa");
 	system("dot -Tpng dfa.dot -o dfa.png");
 
@@ -65,7 +106,7 @@ int main() {
 	dfa_minimize(&dfa, &minDfa);
 
 	// Print minimized DFA
-	//printer.printDFAToConsole(&minDfa);
+	if (printToConsole) { std::cout << "Min "; printer.printDFAToConsole(&minDfa); }
 	printer.saveDFAToFile(&minDfa, "min_dfa");
 	system("dot -Tpng min_dfa.dot -o min_dfa.png");
 
@@ -75,6 +116,8 @@ int main() {
 	nfa_free(&nfa);
 	parser_free(&parseCtx);
 	lexer_free(&lexCtx);
+
+	std::cout << "Done!" << std::endl;
 
 	return 0;
 }

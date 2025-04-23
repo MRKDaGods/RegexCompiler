@@ -130,8 +130,9 @@ struct RangeExpr : Expr {
 
 struct CharClassExpr : Expr {
 	std::vector<Expr*> chars;
+	bool negate;
 
-	CharClassExpr(Token* token, const std::vector<Expr*>& chars) : Expr(token), chars(chars) {}
+	CharClassExpr(Token* token, const std::vector<Expr*>& chars, bool negate) : Expr(token), chars(chars), negate(negate) {}
 	~CharClassExpr() {
 		for (auto& c : chars) {
 			delete c;

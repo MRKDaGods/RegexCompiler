@@ -132,6 +132,7 @@
     <ClCompile Include="main.cpp" />
     <ClCompile Include="lexer.cpp" />
     <ClCompile Include="nfa.cpp" />
+    <ClCompile Include="optimizer.cpp" />
     <ClCompile Include="parser.cpp" />
   </ItemGroup>
   <ItemGroup>
@@ -140,6 +141,7 @@
     <ClInclude Include="dfa.h" />
     <ClInclude Include="nfa.h" />
     <ClInclude Include="automata_printer.h" />
+    <ClInclude Include="optimizer.h" />
     <ClInclude Include="parser.h" />
     <ClInclude Include="token.h" />
     <ClInclude Include="lexer.h" />

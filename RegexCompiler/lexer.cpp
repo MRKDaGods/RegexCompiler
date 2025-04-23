@@ -69,6 +69,16 @@ void lexer_run(LexerContext* ctx) {
 				ctx->tokens.push_back(new Token(TokenKind::BAR, "|"));
 				break;
 
+			case '^':
+				ctx->pos++;
+				ctx->tokens.push_back(new Token(TokenKind::CARET, "^"));
+				break;
+
+			case '\\':
+				ctx->pos++;
+				ctx->tokens.push_back(new Token(TokenKind::BACKSLASH, "\\"));
+				break;
+
 			default:
 				if (isalnum(c)) {
 					std::string value(1, c);
@@ -133,6 +143,14 @@ void lexer_print_tokens(const LexerContext* ctx) {
 
 			case TokenKind::BAR:
 				std::cout << "BAR ";
+				break;
+
+			case TokenKind::CARET:
+				std::cout << "CARET ";
+				break;
+
+			case TokenKind::BACKSLASH:
+				std::cout << "BACKSLASH ";
 				break;
 
 			case TokenKind::CHAR:

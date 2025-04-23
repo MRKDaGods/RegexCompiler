@@ -13,6 +13,8 @@ enum class TokenKind {
 	OPEN_BRACKET,
 	CLOSE_BRACKET,
 	BAR,
+	CARET,
+	BACKSLASH,
 	CHAR,
 
 	END_OF_FILE

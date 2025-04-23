@@ -1,8 +1,10 @@
 #include "nfa.h"
+#include "parser.h"
 
 #include <unordered_map>
 #include <sstream>
 #include <iostream>
+#include <set>
 
 void nfa_add_transition(NFAState* from, NFAState* to, char symbol) {
     auto* transition = new NFATransition(from, to, symbol);
@@ -171,34 +173,64 @@ struct ThompsonVisitor : public ASTVisitor {
         auto* start = new NFAState();
         auto* accept = new NFAState();
 
-        // Process each character or range in the class
-        for (const auto& charExpr : expr->chars) {
-            if (const CharExpr* cexpr = dynamic_cast<const CharExpr*>(charExpr)) {
-                nfa_add_transition(start, accept, cexpr->value);
+        if (expr->negate) {
+            // Collect all characters defined in the class
+            std::set<char> includedChars;
+
+            for (const auto& charExpr : expr->chars) {
+                if (const CharExpr* cexpr = dynamic_cast<const CharExpr*>(charExpr)) {
+                    includedChars.insert(cexpr->value);
+                }
+                else if (const RangeExpr* rexpr = dynamic_cast<const RangeExpr*>(charExpr)) {
+                    // For ranges, include all characters in the range
+                    auto startChar = static_cast<const CharExpr*>(rexpr->start)->value;
+                    auto endChar = static_cast<const CharExpr*>(rexpr->end)->value;
+
+                    for (char c = startChar; c <= endChar; c++) {
+                        includedChars.insert(c);
+                    }
+                }
             }
-            else if (const RangeExpr* rexpr = dynamic_cast<const RangeExpr*>(charExpr)) {
-                // Save the current start and accept states for the character class
-                auto* classStart = start;
-                auto* classAccept = accept;
 
-                // Visit the range expression
-                rexpr->accept(this);
+            // Add transitions for all characters NOT in the class
+            for (auto* c = parser_charset(); *c; c++) {
+                // Check if character is in the included set
+                if (includedChars.find(*c) == includedChars.end()) {
+                    // Character is not in the set, so include it in negated class
+                    nfa_add_transition(start, accept, *c);
+                }
+            }
+        }
+        else {
+            // Process each character or range in the class
+            for (const auto& charExpr : expr->chars) {
+                if (const CharExpr* cexpr = dynamic_cast<const CharExpr*>(charExpr)) {
+                    nfa_add_transition(start, accept, cexpr->value);
+                }
+                else if (const RangeExpr* rexpr = dynamic_cast<const RangeExpr*>(charExpr)) {
+                    // Save the current start and accept states for the character class
+                    auto* classStart = start;
+                    auto* classAccept = accept;
 
-                // Get the fragment created by the range visitor
-                NFAState* rangeStart = result->start;
-                NFAState* rangeAccept = result->accept;
+                    // Visit the range expression
+                    rexpr->accept(this);
 
-                // Connect the range's fragment to our character class fragment
-                // Add epsilon transitions from our class start to range start
-                // and from range accept to class accept
-                nfa_add_epsilon_transition(classStart, rangeStart);
-                nfa_add_epsilon_transition(rangeAccept, classAccept);
+                    // Get the fragment created by the range visitor
+                    NFAState* rangeStart = result->start;
+                    NFAState* rangeAccept = result->accept;
 
-                // Clean up the range fragment, but not the states
-                delete result;
+                    // Connect the range's fragment to our character class fragment
+                    // Add epsilon transitions from our class start to range start
+                    // and from range accept to class accept
+                    nfa_add_epsilon_transition(classStart, rangeStart);
+                    nfa_add_epsilon_transition(rangeAccept, classAccept);
 
-                // Restore the character class fragment
-                result = new NFAFragment(classStart, classAccept);
+                    // Clean up the range fragment, but not the states
+                    delete result;
+
+                    // Restore the character class fragment
+                    result = new NFAFragment(classStart, classAccept);
+                }
             }
         }
 

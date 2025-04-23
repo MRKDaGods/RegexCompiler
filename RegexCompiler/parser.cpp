@@ -19,6 +19,7 @@ Expr* parser_primary(ParserContext* ctx);
 Expr* parser_char_class(ParserContext* ctx);
 Expr* parser_character(ParserContext* ctx);
 Expr* parser_wildcard(ParserContext* ctx);
+Expr* parser_escapeseq(ParserContext* ctx);
 
 bool parser_check(ParserContext* ctx, TokenKind kind);
 
@@ -49,6 +50,11 @@ void parser_free(ParserContext* ctx) {
 
 	ctx->pos = 0;
 	ctx->lexerCtx = nullptr;
+}
+
+const char* parser_charset() {
+	static const char charset[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789[]()|^\\+*?-";
+	return charset;
 }
 
 bool parser_check(ParserContext* ctx, TokenKind kind) {
@@ -152,16 +158,19 @@ Expr* parser_primary(ParserContext* ctx) {
 		return parser_wildcard(ctx);
 	}
 
+	if (parser_match(ctx, TokenKind::BACKSLASH)) {
+		return parser_escapeseq(ctx);
+	}
+
 	throw std::runtime_error("Expected expression");
 }
 
 bool parser_char_class_is_allowed(ParserContext* ctx) {
 	Token* token = parser_current(ctx);
-	
+
 	// All chars are allowed except [ ] EOF
 	switch (token->kind) {
-		case TokenKind::OPEN_BRACKET:
-		case TokenKind::CLOSE_BRACKET:
+		case TokenKind::CLOSE_BRACKET: // Must be escaped
 		case TokenKind::END_OF_FILE:
 			return false;
 		default:
@@ -174,12 +183,13 @@ Expr* parser_char_class(ParserContext* ctx) {
 	parser_consume(ctx, TokenKind::OPEN_BRACKET, "Expected '[' at the start of character class");
 
 	std::vector<Expr*> chars;
+	bool negate = false;
 
 	while (!parser_check(ctx, TokenKind::CLOSE_BRACKET) &&
 		!parser_check(ctx, TokenKind::END_OF_FILE)) {
 
 		if (parser_char_class_is_allowed(ctx)) {
-			Expr* start = parser_character(ctx);
+			Expr* start = parser_character(ctx); // Always returns CharExpr, so check lexeme for \ and ^
 
 			// Check for range expression like a-z
 			if (parser_match(ctx, TokenKind::DASH)) {
@@ -199,6 +209,19 @@ Expr* parser_char_class(ParserContext* ctx) {
 					chars.push_back(new CharExpr(token, '-'));
 				}
 			}
+			else if (start->token->lexeme == "^") { // Since start is a CharExpr, we can check lexeme
+				if (!negate && chars.empty()) {
+					// Negate the character class
+					negate = true;
+				}
+				else {
+					chars.push_back(new CharExpr(token, '^'));
+				}
+			}
+			else if (start->token->lexeme == "\\") {
+				// Escape sequence
+				chars.push_back(parser_escapeseq(ctx));
+			}
 			else {
 				chars.push_back(start);
 			}
@@ -210,7 +233,7 @@ Expr* parser_char_class(ParserContext* ctx) {
 
 	parser_consume(ctx, TokenKind::CLOSE_BRACKET, "Expected ']' at the end of character class");
 
-	return new CharClassExpr(token, chars);
+	return new CharClassExpr(token, chars, negate);
 }
 
 Expr* parser_character(ParserContext* ctx) {
@@ -223,15 +246,22 @@ Expr* parser_wildcard(ParserContext* ctx) {
 	Token* token = parser_current(ctx);
 	parser_advance(ctx);
 
-	// Create charclass with all alphanumeric characters
-	static const char alphanumeric[] = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
-
 	std::vector<Expr*> chars;
-	for (char c : alphanumeric) {
-		if (c != '\0') {
-			chars.push_back(new CharExpr(token, c));
-		}
+
+	for (auto* c = parser_charset(); *c; c++) {
+		chars.push_back(new CharExpr(token, *c));
 	}
 
-	return new CharClassExpr(token, chars);
+	return new CharClassExpr(token, chars, false);
+}
+
+Expr* parser_escapeseq(ParserContext* ctx) {
+	// Escape all except characters
+	Token* token = parser_current(ctx);
+	if (parser_check(ctx, TokenKind::CHAR)) {
+		throw std::runtime_error("Invalid escape sequence");
+	}
+
+	// Literally anything else
+	return parser_character(ctx);
 }
