@@ -288,7 +288,7 @@ public:
 		optimizedExprs[expr] = new ConcatExpr(cloneToken(expr->token), optimizedLeft, optimizedRight);
 	}
 
-	void visit(const StarExpr* expr) override { // (a*)* -> a* or empty* -> empty
+	void visit(const StarExpr* expr) override { // (a*)* -> a* or empty* -> empty or (a+)* -> a* or (a?)* -> a*
 		expr->expr->accept(this);
 		auto* optimizedInner = getOptimized(expr->expr);
 
@@ -306,6 +306,24 @@ public:
 				optimizedExprs[expr] = charClass;
 				return;
 			}
+		}
+
+		// Optimize (a+)* -> a*
+		if (auto* innerPlus = dynamic_cast<PlusExpr*>(optimizedInner)) {
+			optimizedExprs[expr] = new StarExpr(
+				expr->token,
+				innerPlus->expr
+			);
+			return;
+		}
+
+		// Optimize (a?)* -> a*
+		if (auto* innerQuestion = dynamic_cast<QuestionExpr*>(optimizedInner)) {
+			optimizedExprs[expr] = new StarExpr(
+				expr->token,
+				innerQuestion->expr
+			);
+			return;
 		}
 
 		// Cannot optimize further, create a new star expression

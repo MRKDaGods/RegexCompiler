@@ -1,35 +1,56 @@
 {
   "startingState": "S0",
   "S0": {
-    "isTerminatingState": false,
+    "isTerminatingState": true,
     "a": "S1",
-    "b": "S1",
-    "c": "S1",
-    "d": "S1",
-    "e": "S1",
-    "f": "S1",
-    "g": "S1",
-    "h": "S1",
-    "i": "S1",
-    "j": "S1",
-    "k": "S1",
-    "l": "S1",
-    "m": "S1",
-    "n": "S1",
-    "o": "S1",
-    "p": "S1",
-    "q": "S1",
-    "r": "S1",
-    "s": "S1",
-    "t": "S1",
-    "u": "S1",
-    "v": "S1",
-    "w": "S1",
-    "x": "S1",
-    "y": "S1",
-    "z": "S1"
+    "b": "S2",
+    "c": "S2",
+    "d": "S2",
+    "e": "S2",
+    "f": "S2",
+    "g": "S2",
+    "h": "S2",
+    "i": "S2",
+    "j": "S2",
+    "k": "S2",
+    "l": "S2",
+    "m": "S2",
+    "n": "S2",
+    "o": "S2",
+    "p": "S2",
+    "q": "S2",
+    "r": "S2",
+    "s": "S2",
+    "t": "S2",
+    "u": "S2",
+    "v": "S2",
+    "w": "S2",
+    "x": "S2",
+    "y": "S2",
+    "z": "S2"
   },
   "S1": {
+    "isTerminatingState": true,
+    "-": "S3",
+    "a": "S4"
+  },
+  "S2": {
     "isTerminatingState": true
+  },
+  "S3": {
+    "isTerminatingState": false,
+    "x": "S5"
+  },
+  "S4": {
+    "isTerminatingState": true,
+    "a": "S4"
+  },
+  "S5": {
+    "isTerminatingState": true,
+    "a": "S6"
+  },
+  "S6": {
+    "isTerminatingState": false,
+    "-": "S3"
   }
 }

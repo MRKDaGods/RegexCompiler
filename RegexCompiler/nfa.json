@@ -2,42 +2,102 @@
   "startingState": "S0",
   "S0": {
     "isTerminatingState": false,
-    "[E]": "S1"
+    "[E]": ["S1", "S2"]
   },
   "S1": {
     "isTerminatingState": false,
-    "a": "S2",
-    "b": "S2",
-    "c": "S2",
-    "d": "S2",
-    "e": "S2",
-    "f": "S2",
-    "g": "S2",
-    "h": "S2",
-    "i": "S2",
-    "j": "S2",
-    "k": "S2",
-    "l": "S2",
-    "m": "S2",
-    "n": "S2",
-    "o": "S2",
-    "p": "S2",
-    "q": "S2",
-    "r": "S2",
-    "s": "S2",
-    "t": "S2",
-    "u": "S2",
-    "v": "S2",
-    "w": "S2",
-    "x": "S2",
-    "y": "S2",
-    "z": "S2"
+    "[E]": ["S3", "S4"]
   },
   "S2": {
     "isTerminatingState": false,
-    "[E]": "S3"
+    "a": "S5"
   },
   "S3": {
+    "isTerminatingState": false,
+    "[E]": "S6"
+  },
+  "S4": {
+    "isTerminatingState": false,
+    "[E]": ["S7", "S8"]
+  },
+  "S5": {
+    "isTerminatingState": false,
+    "[E]": ["S2", "S9"]
+  },
+  "S6": {
+    "isTerminatingState": false,
+    "a": "S10",
+    "b": "S10",
+    "c": "S10",
+    "d": "S10",
+    "e": "S10",
+    "f": "S10",
+    "g": "S10",
+    "h": "S10",
+    "i": "S10",
+    "j": "S10",
+    "k": "S10",
+    "l": "S10",
+    "m": "S10",
+    "n": "S10",
+    "o": "S10",
+    "p": "S10",
+    "q": "S10",
+    "r": "S10",
+    "s": "S10",
+    "t": "S10",
+    "u": "S10",
+    "v": "S10",
+    "w": "S10",
+    "x": "S10",
+    "y": "S10",
+    "z": "S10"
+  },
+  "S7": {
+    "isTerminatingState": false,
+    "a": "S11"
+  },
+  "S8": {
+    "isTerminatingState": false,
+    "[E]": "S12"
+  },
+  "S9": {
+    "isTerminatingState": false,
+    "[E]": "S13"
+  },
+  "S10": {
+    "isTerminatingState": false,
+    "[E]": "S14"
+  },
+  "S11": {
+    "isTerminatingState": false,
+    "[E]": "S15"
+  },
+  "S12": {
+    "isTerminatingState": false,
+    "[E]": "S13"
+  },
+  "S13": {
     "isTerminatingState": true
+  },
+  "S14": {
+    "isTerminatingState": false,
+    "[E]": "S12"
+  },
+  "S15": {
+    "isTerminatingState": false,
+    "-": "S16"
+  },
+  "S16": {
+    "isTerminatingState": false,
+    "[E]": "S17"
+  },
+  "S17": {
+    "isTerminatingState": false,
+    "x": "S18"
+  },
+  "S18": {
+    "isTerminatingState": false,
+    "[E]": ["S7", "S8"]
   }
 }

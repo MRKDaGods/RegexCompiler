@@ -1,11 +1,15 @@
 {
-  "startingState": "S1",
+  "startingState": "S2",
   "S0": {
     "isTerminatingState": true
   },
   "S1": {
-    "isTerminatingState": false,
-    "a": "S0",
+    "isTerminatingState": true,
+    "a": "S1"
+  },
+  "S2": {
+    "isTerminatingState": true,
+    "a": "S4",
     "b": "S0",
     "c": "S0",
     "d": "S0",
@@ -31,5 +35,22 @@
     "x": "S0",
     "y": "S0",
     "z": "S0"
+  },
+  "S3": {
+    "isTerminatingState": true,
+    "a": "S6"
+  },
+  "S4": {
+    "isTerminatingState": true,
+    "-": "S5",
+    "a": "S1"
+  },
+  "S5": {
+    "isTerminatingState": false,
+    "x": "S3"
+  },
+  "S6": {
+    "isTerminatingState": false,
+    "-": "S5"
   }
 }
