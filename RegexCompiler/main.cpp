@@ -50,6 +50,9 @@ int main() {
 		parseCtx.ast = optimizedAst;
 
 		// Print optimized AST
+		RegexPrinter regexPrinter;
+		std::cout << "Optimized regex: " << regexPrinter.print(parseCtx.ast) << std::endl;
+
 		std::cout << "Optimized ";
 		astPrinter.print(parseCtx.ast);
 	}

@@ -3,6 +3,7 @@
 #include <memory>
 #include <unordered_map>
 #include <optional>
+#include <set>
 
 class RegexOptimizer : public ASTVisitor {
 private:
@@ -394,17 +395,49 @@ public:
 		optimizedExprs[expr] = new RangeExpr(cloneToken(expr->token), optimizedStart, optimizedEnd);
 	}
 
-	void visit(const CharClassExpr* expr) override { // [aba] -> [ab]
+	void visit(const CharClassExpr* expr) override { // [aba] -> [ab] or [a-za] -> [a-z]
 		std::vector<Expr*> optimizedChars;
-		bool hasEmpty = false;
+		std::set<char> coveredChars;
 
+		// First pass: Process range expressions and collect covered characters
 		for (auto* c : expr->chars) {
 			c->accept(this);
 			auto* optimizedChar = getOptimized(c);
 
 			if (optimizedChar) {
-				// Check for duplicates (simple char optimization)
+				if (auto* rangeExpr = dynamic_cast<RangeExpr*>(optimizedChar)) {
+					// Add range to optimized chars
+					auto* startChar = dynamic_cast<CharExpr*>(rangeExpr->start);
+					auto* endChar = dynamic_cast<CharExpr*>(rangeExpr->end);
+
+					if (startChar && endChar) {
+						// Add all characters in the range to covered set
+						for (char ch = startChar->value; ch <= endChar->value; ch++) {
+							coveredChars.insert(ch);
+						}
+
+						optimizedChars.push_back(new RangeExpr(
+							cloneToken(rangeExpr->token),
+							new CharExpr(cloneToken(startChar->token), startChar->value),
+							new CharExpr(cloneToken(endChar->token), endChar->value)
+						));
+					}
+				}
+			}
+		}
+
+		// Second pass: Process char expressions, excluding those already covered by ranges
+		for (auto* c : expr->chars) {
+			auto* optimizedChar = getOptimized(c);
+
+			if (optimizedChar) {
 				if (auto* charExpr = dynamic_cast<CharExpr*>(optimizedChar)) {
+					// Skip if this character is already covered by a range
+					if (coveredChars.find(charExpr->value) != coveredChars.end()) {
+						continue;
+					}
+
+					// Check for duplicates among individual characters
 					bool isDuplicate = false;
 					for (auto* existing : optimizedChars) {
 						if (auto* existingChar = dynamic_cast<CharExpr*>(existing)) {
@@ -422,16 +455,6 @@ public:
 						));
 					}
 				}
-				else if (auto* rangeExpr = dynamic_cast<RangeExpr*>(optimizedChar)) { // Range remains unchanged
-					optimizedChars.push_back(new RangeExpr( // already cloned in visit
-						rangeExpr->token,
-						rangeExpr->start,
-						rangeExpr->end
-					));
-				}
-			}
-			else {
-				hasEmpty = true;
 			}
 		}
 
