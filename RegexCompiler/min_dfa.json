@@ -5,52 +5,11 @@
   },
   "S1": {
     "isTerminatingState": true,
-    "a": "S1"
+    "a": "S0"
   },
   "S2": {
-    "isTerminatingState": true,
-    "a": "S4",
-    "b": "S0",
-    "c": "S0",
-    "d": "S0",
-    "e": "S0",
-    "f": "S0",
-    "g": "S0",
-    "h": "S0",
-    "i": "S0",
-    "j": "S0",
-    "k": "S0",
-    "l": "S0",
-    "m": "S0",
-    "n": "S0",
-    "o": "S0",
-    "p": "S0",
-    "q": "S0",
-    "r": "S0",
-    "s": "S0",
-    "t": "S0",
-    "u": "S0",
-    "v": "S0",
-    "w": "S0",
-    "x": "S0",
-    "y": "S0",
-    "z": "S0"
-  },
-  "S3": {
-    "isTerminatingState": true,
-    "a": "S6"
-  },
-  "S4": {
-    "isTerminatingState": true,
-    "-": "S5",
-    "a": "S1"
-  },
-  "S5": {
     "isTerminatingState": false,
-    "x": "S3"
-  },
-  "S6": {
-    "isTerminatingState": false,
-    "-": "S5"
+    "a": "S1",
+    "b": "S0"
   }
 }

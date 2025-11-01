@@ -10,94 +10,41 @@
   },
   "S2": {
     "isTerminatingState": false,
-    "a": "S5"
+    "b": "S5"
   },
   "S3": {
     "isTerminatingState": false,
-    "[E]": "S6"
+    "a": "S6"
   },
   "S4": {
     "isTerminatingState": false,
-    "[E]": ["S7", "S8"]
+    "a": "S7"
   },
   "S5": {
     "isTerminatingState": false,
-    "[E]": ["S2", "S9"]
+    "[E]": "S8"
   },
   "S6": {
     "isTerminatingState": false,
-    "a": "S10",
-    "b": "S10",
-    "c": "S10",
-    "d": "S10",
-    "e": "S10",
-    "f": "S10",
-    "g": "S10",
-    "h": "S10",
-    "i": "S10",
-    "j": "S10",
-    "k": "S10",
-    "l": "S10",
-    "m": "S10",
-    "n": "S10",
-    "o": "S10",
-    "p": "S10",
-    "q": "S10",
-    "r": "S10",
-    "s": "S10",
-    "t": "S10",
-    "u": "S10",
-    "v": "S10",
-    "w": "S10",
-    "x": "S10",
-    "y": "S10",
-    "z": "S10"
+    "[E]": "S9"
   },
   "S7": {
     "isTerminatingState": false,
-    "a": "S11"
+    "[E]": "S10"
   },
   "S8": {
-    "isTerminatingState": false,
-    "[E]": "S12"
+    "isTerminatingState": true
   },
   "S9": {
     "isTerminatingState": false,
-    "[E]": "S13"
+    "[E]": "S8"
   },
   "S10": {
     "isTerminatingState": false,
-    "[E]": "S14"
+    "a": "S11"
   },
   "S11": {
     "isTerminatingState": false,
-    "[E]": "S15"
-  },
-  "S12": {
-    "isTerminatingState": false,
-    "[E]": "S13"
-  },
-  "S13": {
-    "isTerminatingState": true
-  },
-  "S14": {
-    "isTerminatingState": false,
-    "[E]": "S12"
-  },
-  "S15": {
-    "isTerminatingState": false,
-    "-": "S16"
-  },
-  "S16": {
-    "isTerminatingState": false,
-    "[E]": "S17"
-  },
-  "S17": {
-    "isTerminatingState": false,
-    "x": "S18"
-  },
-  "S18": {
-    "isTerminatingState": false,
-    "[E]": ["S7", "S8"]
+    "[E]": "S9"
   }
 }
